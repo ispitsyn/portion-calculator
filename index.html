@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Калькулятор порций</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        .wrap {
+            padding: 1.5rem 0;
+            max-width: 560px;
+            margin: 0 auto
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--color-text-tertiary);
+            margin-bottom: .75rem
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px
+        }
+
+        .row.full {
+            grid-template-columns:1fr
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .field label {
+            font-size: 13px;
+            color: var(--color-text-secondary)
+        }
+
+        .field input {
+            width: 100%;
+            padding: 0 12px;
+            height: 40px;
+            border: 0.5px solid var(--color-border-tertiary);
+            border-radius: var(--border-radius-md);
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+            font-size: 15px;
+            font-family: var(--font-sans);
+            outline: none;
+            transition: border-color .15s
+        }
+
+        .field input:focus {
+            border-color: var(--color-border-primary)
+        }
+
+        .field input::placeholder {
+            color: var(--color-text-tertiary)
+        }
+
+        .unit {
+            font-size: 12px;
+            color: var(--color-text-tertiary);
+            margin-left: 4px
+        }
+
+        .divider {
+            border: none;
+            border-top: 0.5px solid var(--color-border-tertiary);
+            margin: 1.5rem 0
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns:repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 1rem
+        }
+
+        .card {
+            background: var(--color-background-secondary);
+            border-radius: var(--border-radius-md);
+            padding: .875rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+
+        .card .clabel {
+            font-size: 11px;
+            color: var(--color-text-tertiary);
+            font-weight: 500
+        }
+
+        .card .cval {
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--color-text-primary)
+        }
+
+        .card .cunit {
+            font-size: 11px;
+            color: var(--color-text-tertiary)
+        }
+
+        .card.accent {
+            background: var(--color-background-info)
+        }
+
+        .card.accent .clabel {
+            color: var(--color-text-info)
+        }
+
+        .card.accent .cval {
+            color: var(--color-text-info)
+        }
+
+        .card.accent .cunit {
+            color: var(--color-text-info)
+        }
+
+        .empty {
+            font-size: 14px;
+            color: var(--color-text-tertiary);
+            text-align: center;
+            padding: 2rem 0
+        }
+
+        .bar-wrap {
+            margin-top: 1.25rem
+        }
+
+        .bar-bg {
+            height: 6px;
+            background: var(--color-border-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 6px
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width .3s
+        }
+
+        .macro-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--color-text-secondary)
+        }
+
+        .macro-row .mval {
+            color: var(--color-text-primary);
+            font-weight: 500
+        }
+
+        .tip {
+            font-size: 12px;
+            color: var(--color-text-tertiary);
+            margin-top: 1rem;
+            text-align: center
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <p class="section-label">Всё блюдо</p>
+        <div class="row">
+            <div class="field">
+                <label>Вес блюда<span class="unit">г</span></label>
+                <input type="number" id="total-weight" placeholder="500" min="1" oninput="calc()">
+            </div>
+            <div class="field">
+                <label>Калорийность<span class="unit">ккал</span></label>
+                <input type="number" id="total-cal" placeholder="800" min="0" oninput="calc()">
+            </div>
+        </div>
+        <div class="row">
+            <div class="field">
+                <label>Белки<span class="unit">г — опционально</span></label>
+                <input type="number" id="total-p" placeholder="30" min="0" oninput="calc()">
+            </div>
+            <div class="field">
+                <label>Жиры<span class="unit">г — опционально</span></label>
+                <input type="number" id="total-f" placeholder="20" min="0" oninput="calc()">
+            </div>
+        </div>
+        <div class="row">
+            <div class="field">
+                <label>Углеводы<span class="unit">г — опционально</span></label>
+                <input type="number" id="total-c" placeholder="90" min="0" oninput="calc()">
+            </div>
+            <div class="field"></div>
+        </div>
+
+        <hr class="divider">
+
+        <p class="section-label">Ваша порция</p>
+        <div class="row" style="max-width:240px">
+            <div class="field">
+                <label>Вес порции<span class="unit">г</span></label>
+                <input type="number" id="portion" placeholder="200" min="1" oninput="calc()">
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <p class="section-label">Результат</p>
+        <div id="result-area"><p class="empty">Введите вес и калорийность блюда</p></div>
+    </div>
+    <script>
+        function v(id) {
+            return parseFloat(document.getElementById(id).value) || 0
+        }
+
+        function fmt(n) {
+            return n % 1 === 0 ? n.toString() : n.toFixed(1)
+        }
+
+        function calc() {
+            var tw = v('total-weight'), tc = v('total-cal'), tp = v('total-p'), tf = v('total-f'), tcc = v('total-c'),
+                pw = v('portion');
+            var area = document.getElementById('result-area');
+            if (!tw || !tc) {
+                area.innerHTML = '<p class="empty">Введите вес и калорийность блюда</p>';
+                return
+            }
+            if (!pw) {
+                area.innerHTML = '<p class="empty">Введите вес порции</p>';
+                return
+            }
+            var ratio = pw / tw;
+            var kcal = Math.round(tc * ratio);
+            var p = tp ? +(tp * ratio).toFixed(1) : null;
+            var f = tf ? +(tf * ratio).toFixed(1) : null;
+            var c = tcc ? +(tcc * ratio).toFixed(1) : null;
+            var hasMacro = p !== null || f !== null || c !== null;
+            var cards = '';
+            cards += '<div class="card accent"><span class="clabel">Калории</span><span class="cval">' + kcal + '</span><span class="cunit">ккал</span></div>';
+            if (p !== null) cards += '<div class="card"><span class="clabel">Белки</span><span class="cval">' + fmt(p) + '</span><span class="cunit">г</span></div>';
+            if (f !== null) cards += '<div class="card"><span class="clabel">Жиры</span><span class="cval">' + fmt(f) + '</span><span class="cunit">г</span></div>';
+            if (c !== null) cards += '<div class="card"><span class="clabel">Углеводы</span><span class="cval">' + fmt(c) + '</span><span class="cunit">г</span></div>';
+
+            var bars = '';
+            if (hasMacro && (p || f || c)) {
+                var total = (p || 0) * 4 + (f || 0) * 9 + (c || 0) * 4;
+                if (total > 0) {
+                    bars = '<div class="bar-wrap">';
+                    if (p !== null) {
+                        var pct = Math.round(p * 4 / total * 100);
+                        bars += '<div class="macro-row"><span>Белки</span><span class="mval">' + pct + '%</span></div><div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:#378ADD"></div></div>';
+                    }
+                    if (f !== null) {
+                        var fpct = Math.round(f * 9 / total * 100);
+                        bars += '<div class="macro-row" style="margin-top:8px"><span>Жиры</span><span class="mval">' + fpct + '%</span></div><div class="bar-bg"><div class="bar-fill" style="width:' + fpct + '%;background:#D85A30"></div></div>';
+                    }
+                    if (c !== null) {
+                        var cpct = Math.round(c * 4 / total * 100);
+                        bars += '<div class="macro-row" style="margin-top:8px"><span>Углеводы</span><span class="mval">' + cpct + '%</span></div><div class="bar-bg"><div class="bar-fill" style="width:' + cpct + '%;background:#1D9E75"></div></div>';
+                    }
+                    bars += '</div>';
+                }
+            }
+
+            var cols = 1 + (p !== null ? 1 : 0) + (f !== null ? 1 : 0) + (c !== null ? 1 : 0);
+            var gridCols = 'repeat(' + cols + ',minmax(0,1fr))';
+
+            area.innerHTML = '<div class="result-grid" style="grid-template-columns:' + gridCols + '">' + cards + '</div>' + bars + '<p class="tip">' + fmt(pw) + 'г из ' + fmt(tw) + 'г — ' + Math.round(ratio * 100) + '% блюда</p>';
+        }
+    </script>
+</body>
+</html>
